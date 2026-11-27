@@ -215,6 +215,7 @@ body{padding-bottom:160px}.toast{bottom:150px}
 .wn2{margin-top:12px;border:1px solid var(--line);background:var(--soft);border-radius:14px;padding:12px;font-size:14px}
 .pix{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:8px}.pix code{font:600 14px ui-monospace,monospace;user-select:all;word-break:break-all;min-width:0}
 .rn{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:10px}
+.soon{color:var(--mute);padding:14px 4px 6px}
 .f select.bad{border-color:var(--red)}
 .eb2{display:block;margin:14px auto 0;font-weight:800;color:var(--navy)}
 .lc{display:block;margin:14px auto 0;padding:10px 14px;font-weight:800;font-size:14px;color:var(--red)}
@@ -286,12 +287,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <script>
 // ===== EDITE AQUI =====
 var LOJA={nome:"Los Silva Pizzaria & Esfirraria",end:"Rua Horacio de Oliveira Bessa - 2041 - CENTRO - CASCAVEL/CE",whats:"5588999999999",aberto:true,fecha:"23:00",entrega:"25–40 min",retirada:"15–25 min",tel:"(88) 99999-9999",horarios:[["Dom","18:00 – 23:00"],["Seg","Fechado"],["Ter","18:00 – 23:00"],["Qua","18:00 – 23:00"],["Qui","18:00 – 23:00"],["Sex","18:00 – 23:00"],["Sáb","18:00 – 23:00"]],pag:[["Dinheiro","💵"],["Cartão de Crédito","💳"],["Cartão de Débito","💳"],["Pix","❖️"]]};
-var CATS=[["todos","Todos"],["combos","2 Pizzas + Refri Grátis"],["doguinho","Doguinho"],["pizzas","Pizzas"],["esfihas","Esfihas"]];
+var CATS=[["todos","Todos"],["pizzas","Pizzas"],["calzones","Calzones"],["doguinho","Doguinho"],["esfihas","Esfihas"],["petiscos","Petiscos"],["pastel","Pastel"],["sopas","Sopas"],["pratos","Pratos à la Carte"],["acompanhamentos","Acompanhamentos"],["massas","Massas e Panquecas"],["aguas","Águas"],["refrigerantes","Refrigerantes e Energéticos"],["sucos","Sucos"],["dindin","DinDin Ah Delicia"]];
 var P=[
-{c:"combos",n:"1 Calabresa + 1 Mussarela",p:59.9,pers:1,top:1},
-{c:"combos",n:"1 Dois Queijos + 1 Calabresa",p:59.9,pers:1},
-{c:"combos",n:"2x Dois Queijos",p:59.9,pers:1,top:1},
-{c:"combos",n:"2x Mussarelas",p:59.9,pers:1},
 {c:"doguinho",n:"Doguinho simples",p:8,top:1},
 {c:"pizzas",n:"Pizzas inteiras",p:32.9,top:1},
 {c:"pizzas",n:"Dois sabores",p:32.9},
@@ -312,8 +309,8 @@ function card(x,i){var q=cart[i]||0;return '<div class="card"><div class="im">'+
 function list(){
  var t=busca.toLowerCase(),h="",n=0;
  CATS.forEach(function(c){
-  var its=[];P.forEach(function(x,i){if(x.c==c[0]&&c[0]!="todos"&&(t?(x.n+c[1]+(x.d||"")).toLowerCase().indexOf(t)>-1:true))its.push([x,i])});
-  if(!its.length)return;n+=its.length;
+  var its=[];P.forEach(function(x,i){if(x.c==c[0]&&c[0]!="todos"&&(!x.sub||t)&&(t?(x.n+c[1]+(x.d||"")).toLowerCase().indexOf(t)>-1:true))its.push([x,i])});
+  if(!its.length){if(!t&&c[0]!="todos")h+='<div class="ct" id="cat-'+c[0]+'"><h3>'+c[1]+'</h3><span>em breve</span></div><p class="soon">Produtos em breve.</p>';return}n+=its.length;
   h+='<div class="ct" id="cat-'+c[0]+'"><h3>'+c[1]+'</h3><span>'+its.length+' produtos</span></div><div class="grid">'+its.map(function(a){return card(a[0],a[1])}).join("")+'</div>'});
  
  $("list").innerHTML=h||'<div class="empty">Nenhum produto encontrado.</div>';
@@ -402,7 +399,7 @@ var SAB1={t:"Sabor",min:1,max:1,it:fit(1)};
 var SABA={t:"1º sabor",min:1,max:1,it:fit(2)};
 var SABB={t:"2º sabor",min:1,max:1,it:fit(2)};
 var FNOMES=FLAV.map(function(f){return f[0]}).join(", ");
-var OPC={"1 Calabresa + 1 Mussarela":{d:"2 pizzas + refri grátis",g:[REFG]},"1 Dois Queijos + 1 Calabresa":{d:"2 pizzas + refri grátis",g:[REFG]},"2x Dois Queijos":{d:"2 pizzas + refri grátis",g:[REFG]},"2x Mussarelas":{d:"2 pizzas + refri grátis",g:[REFG]},
+var OPC={
 "Pizzas inteiras":{d:"",g:[SAB1]},"Dois sabores":{d:"Metade de cada sabor, 8 fatias · "+FNOMES,g:[SABA,SABB]},"Doguinho simples":{d:"Pão, salsicha, molho e batata palha"},"Esfiha de carne":{d:"Unidade"},"Esfiha de queijo":{d:"Unidade"},
 };
 /* ===== ESFIHAS: um único item com grupos recolhíveis (todos opcionais, quantidade livre). Edite aqui: [nome do grupo, [[sabor, preço da unidade], ...]] e o limite por grupo (ESFMAX) ===== */
@@ -411,7 +408,56 @@ var ESF=[["Salgadas",[["Carne",5],["Queijo",5],["Calabresa",5],["Frango",5]]],["
 var ESFMIN=Math.min.apply(null,[].concat.apply([],ESF.map(function(g){return g[1].map(function(f){return f[1]})})));
 OPC["Esfihas"]={d:"Salgadas, doces e premium · todos os grupos são opcionais",g:ESF.map(function(g){return {t:g[0],min:0,max:ESFMAX,it:g[1]}})};
 P.push({c:"esfihas",n:"Esfihas",p:ESFMIN,pb:0,any:1,acc:1,top:1});
-P.forEach(function(x){var o=OPC[x.n]||{};x.d="";x.g=o.g||[]});
+/* ===== PETISCOS: um único item no catálogo, com um grupo recolhível por petisco (quantidade livre; o tamanho da porção é escolhido dentro do grupo). Os tamanhos e preços das batatas e da macaxeira são exemplos: edite aqui ===== */
+var PETMAX=10;
+function pet(t,sub,its){return {t:t,s:sub,min:0,max:PETMAX,it:its}}
+var PETTAM=function(a,b,c){return [["Pequena",a],["Média",b],["Grande",c]]};
+var PETG=[pet("Batata Frita","Batata frita sequinha e crocante",PETTAM(18,26,34)),pet("Batata Suprema","Batata com bacon e cheddar",PETTAM(24,32,40)),pet("Macaxeira Frita","Macaxeira frita sequinha e crocante",PETTAM(18,26,34)),pet("Bolinhas","Porção com 12 unidades",[["Carne de Sol",15],["Camarão",15],["Queijo",15]]),pet("Carne Trinchada","",[["Porção",34.9]])];
+OPC["Petiscos"]={g:PETG};
+P.push({c:"petiscos",n:"Petiscos",p:Math.min.apply(null,[].concat.apply([],PETG.map(function(g){return g.it.map(function(f){return f[1]})}))),pb:0,any:1,acc:1,ht:"Escolha seus petiscos",hs:"Abra o petisco, escolha o tamanho ou sabor e a quantidade.",gi:"🍟"});
+/* ===== CALZONES: sabores soltos, quantidade livre (como as esfihas). Edite aqui [sabor, preço da unidade]; os valores abaixo são exemplos ===== */
+var CALZ=[["Calabresa",18],["Frango com catupiry",20],["Queijo",18],["Presunto e queijo",19]],CALMAX=30;
+OPC["Calzones"]={g:[{t:"Sabores",min:0,max:CALMAX,it:CALZ}]};
+P.push({c:"calzones",n:"Calzones",p:Math.min.apply(null,CALZ.map(function(f){return f[1]})),pb:0,any:1,acc:1,ht:"Escolha seus calzones",hs:"Escolha os sabores e a quantidade de cada um.",gi:"🍕"});
+/* ===== PASTEL, SOPAS, ACOMPANHAMENTOS, MASSAS, ÁGUAS e REFRIGERANTES: cada categoria tem um item com grupos recolhíveis, quantidade livre. Linha de item: [nome, preço] ou [nome, preço, 1] para marcar esgotado ===== */
+function gp(t,sub,its,mx){return {t:t,s:sub,min:0,max:mx||PETMAX,it:its}}
+function mk(c,n,gs,ht,hs,gi){var pr=[].concat.apply([],gs.map(function(g){return g.it.filter(function(f){return !f[2]}).map(function(f){return f[1]})}));OPC[n]={g:gs};P.push({c:c,n:n,p:Math.min.apply(null,pr),pb:0,any:1,acc:1,ht:ht,hs:hs,gi:gi})}
+/* Pastel (sabores e preços são exemplos) */
+mk("pastel","Pastel",[gp("Sabores","",[["Carne",9],["Queijo",9],["Frango com catupiry",10],["Pizza",9]],CALMAX)],"Escolha seus pastéis","Escolha os sabores e a quantidade de cada um.","🥟");
+/* Sopas (tamanhos e preços são exemplos) */
+mk("sopas","Sopas",[gp("Costela","",PETTAM(20,28,36)),gp("Canja de Galinha","",PETTAM(16,24,32)),gp("Carne de Sol","",PETTAM(20,28,36))],"Escolha sua sopa","Abra o sabor, escolha o tamanho e a quantidade.","🍲");
+/* Acompanhamentos (tamanhos e preços são exemplos) */
+mk("acompanhamentos","Acompanhamentos",[gp("Arroz à Grega","",PETTAM(10,16,22)),gp("Arroz Branco","",PETTAM(6,10,14)),gp("Arroz de Camarão","",PETTAM(14,22,30)),gp("Baião de Dois","",PETTAM(10,16,22)),gp("Baião Cremoso","",PETTAM(10,16,22))],"Escolha seus acompanhamentos","Abra o acompanhamento, escolha o tamanho e a quantidade.","🍚");
+/* Massas e Panquecas */
+mk("massas","Massas e Panquecas",[gp("Espaguete","",[["À Bolonhesa",28.9],["Carbonara",24.9],["Ao Molho de Camarão",29.9]]),gp("Panquecas","",[["Bolonhesa · 2 unidades",15],["Carne de Sol",19.9],["Frango · 2 unidades",15]])],"Escolha seu prato","Abra o grupo, escolha os pratos e a quantidade.","🍝");
+/* Águas (preços são exemplos) */
+mk("aguas","Águas",[gp("Água mineral","",[["Sem gás",3],["Com gás",4]],20)],"Escolha sua água","Escolha com ou sem gás e a quantidade.","💧");
+/* Refrigerantes e Energéticos (o que aparece como Esgotado na lista foi marcado com 1) */
+mk("refrigerantes","Refrigerantes e Energéticos",[
+ gp("Lata","",[["Coca-Cola",6],["Coca-Cola Zero",6],["Coca-Cola Zero Cafeína Zero Açúcar",6],["São Geraldo",6],["São Geraldo Zero",6],["Sprite",6],["Guaraná Antarctica 350ml",6]],20),
+ gp("600 ml","",[["Coca-Cola",8],["Coca-Cola Zero",8],["Sprite Zero",8,1]],20),
+ gp("1 litro","",[["Coca-Cola",10,1],["Coca-Cola Zero",10],["São Geraldo",10],["São Geraldo Zero",10,1],["Guaraná Antarctica",8],["Guaraná Antarctica Zero",10]],20),
+ gp("2 litros","",[["Coca-Cola",15,1],["Coca-Cola Zero",15],["São Geraldo",15],["São Geraldo Zero",15],["Guaraná",15]],20),
+ gp("Energéticos","",[["Monster",12.9],["Red Bull 250ml",12.9]],20),
+ gp("Outras bebidas","",[["Água Fresh",6],["Água Tônica",6],["Schweppes",6],["Schweppes Zero",6],["H2O",6,1],["Sprite Lemon Fresh 510ml",6]],20)
+],"Escolha sua bebida","Abra o tamanho, escolha a bebida e a quantidade.","🥤");
+/* ===== PRATOS À LA CARTE: um item por prato, com escolhas obrigatórias (tipo de acompanhamento, purê, molho). Os preços dos escondidinhos são exemplos: edite aqui ===== */
+function esc1(t,its){return {t:t,min:1,max:1,it:its.map(function(n){return [n,0]})}}
+var G_ACOMP=esc1("Acompanhamento",["Batata frita","Macaxeira frita"]),G_PURE=esc1("Purê",["Purê de batata","Purê de macaxeira"]);
+function G_MOLHO(t){return esc1(t,["Com molho","Sem molho"])}
+[["Picanha à Moda","Picanha grelhada, molho gorgonzola, arroz à grega, batata souté, farofa crocante.",69.9,[G_MOLHO("Molho gorgonzola")]],
+ ["Picanha Especial","Picanha grelhada, molho gorgonzola, arroz à grega, batata souté, farofa crocante.",69.9,[G_MOLHO("Molho gorgonzola")]],
+ ["Escondidinho de Frango","Frango desfiado, purê de batatas ou macaxeira, mussarela, parmesão ralado e orégano.",39.9,[G_PURE]],
+ ["Escondidinho de Carne de Sol","",42.9,[G_PURE]],
+ ["Maminha","Maminha grelhada com molho madeira, macaxeira frita e farofa crocante.",59.9,[G_ACOMP,G_MOLHO("Molho madeira")]],
+ ["Alcatra","Alcatra grelhada com baião de dois, macaxeira frita e farofa crocante.",59.9,[G_ACOMP]]
+].forEach(function(a){OPC[a[0]]={g:a[3]};P.push({c:"pratos",n:a[0],dd:a[1],p:a[2],sub:"pratos"})});
+P.push({c:"pratos",n:"Pratos à la Carte",grp:"pratos",p:39.9});
+/* ===== SUCOS: edite aqui os sabores e o preço do copo e da jarra (valores abaixo são exemplos) ===== */
+var SUCSAB=["Laranja","Maracujá","Acerola","Abacaxi","Caju","Goiaba"],SUCCOPO=6,SUCJARRA=18,SUCMAX=30;
+OPC["Sucos"]={g:[{t:"Copo",min:0,max:SUCMAX,it:SUCSAB.map(function(n){return [n,SUCCOPO]})},{t:"Jarra",min:0,max:SUCMAX,it:SUCSAB.map(function(n){return [n,SUCJARRA]})}]};
+P.push({c:"sucos",n:"Sucos",p:Math.min(SUCCOPO,SUCJARRA),pb:0,any:1,acc:1,ht:"Escolha seu suco",hs:"Escolha copo, jarra ou os dois, com a quantidade de cada sabor.",gi:"🥤"});
+P.forEach(function(x){var o=OPC[x.n]||{};x.d=x.dd||"";x.g=o.g||[]});
 cart=[];try{var s0=JSON.parse(localStorage.getItem("ls_c2")||"[]");if(Array.isArray(s0))cart=s0}catch(e){}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function save(){try{localStorage.setItem("ls_c2",JSON.stringify(cart));localStorage.setItem("ls_h",JSON.stringify(hist))}catch(e){}qa()}
@@ -422,24 +468,26 @@ function total(){return cart.reduce(function(s,l){return s+l.p*l.q},0)}
 function toast(t){var d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},1800)}
 /* ===== ÁREA DO PRODUTO (nova): linha com imagem, nome, descrição e preço. Ao tocar, abre a página do produto ===== */
 function card(x,i){return '<button class="card" data-i="'+i+'"><div class="im">'+IMG+'</div><div class="rb"><h4>'+x.n+'</h4>'+(x.d?'<small>'+x.d+'</small>':'')+'<div class="pr"><div><small>a partir de</small><b>'+R(x.p)+'</b></div></div></div></button>'}
-var cur=null;
+var cur=null,curG=-1;
+function showGrp(gi){var G=P[gi],ix=[];curG=gi;cur=null;P.forEach(function(x,i){if(x.sub===G.grp)ix.push(i)});window.scrollTo(0,0);document.body.classList.add("vp");
+ $("ppg").innerHTML='<div class="bc" style="font-size:16px"><a href="#" data-x="1">Catálogo</a> &nbsp;›&nbsp; <span>'+esc(G.n)+'</span></div><small class="rv">ESCOLHA UM PRATO</small><h2 class="pt" style="font-size:28px;text-transform:uppercase">'+esc(G.n)+'</h2><div class="lst"><div class="grid" style="margin-top:14px">'+ix.map(function(i){return card(P[i],i)}).join("")+'</div></div>'}
 function gc(k){var t=0,o=cur.s[k];for(var j in o)t+=o[j];return t}
 function okp(){return P[cur.i].g.every(function(g,k){return gc(k)>=g.min})&&(!P[cur.i].any||P[cur.i].g.some(function(g,k){return gc(k)>0}))}
 function unit(){var e=0;P[cur.i].g.forEach(function(g,k){for(var j in cur.s[k])e+=g.it[j][1]*cur.s[k][j]});return (P[cur.i].pb!=null?P[cur.i].pb:P[cur.i].p)+e}
 /* Grupos recolhíveis (item com acc:1): título, "Expandir todos" e lista de sabores com − e + */
 function accH(){var x=P[cur.i],all=x.g.every(function(g,k){return cur.o[k]});
- return '<div class="acc"><div class="ah"><div><h3>Personalize seu pedido</h3><p>Adicione os extras que quiser. É opcional.</p></div><button class="ex" data-ta="1">'+(all?'Recolher todos ⌃':'Expandir todos ⌄')+'</button></div>'+x.g.map(function(g,k){var c=gc(k),o=cur.o[k];
-  return '<div class="ag"><button class="at" data-t="'+k+'" aria-expanded="'+(o?'true':'false')+'"><span class="ai">🍴</span><span class="an"><b>'+g.t+'</b><small>'+(c?c+(c==1?' selecionada':' selecionadas')+' · até '+g.max:'Escolha até '+g.max)+'</small></span><span class="ob2">OPCIONAL</span><span class="cv2">'+(o?'⌃':'⌄')+'</span></button>'+(o?'<div class="ab">'+g.it.map(function(it,j){var n=cur.s[k][j]||0,d='data-g="'+k+'" data-j="'+j+'"';return '<div class="go"><div><b>'+it[0]+'</b><span>+'+R(it[1])+'</span></div><div class="st"><button '+d+' data-m="-1"'+(n?'':' disabled')+' aria-label="Menos">−</button><b>'+n+'</b><button '+d+' data-m="1"'+(c>=g.max?' disabled':'')+' aria-label="Mais">+</button></div></div>'}).join('')+'</div>':'')+'</div>'}).join('')+'</div>'}
-function prod(i){cur={i:i,q:1,b:"",o:{},s:P[i].g.map(function(){return {}})};drawP();window.scrollTo(0,0)}
+ return '<div class="acc"><div class="ah"><div><h3>'+(x.ht||"Personalize seu pedido")+'</h3><p>'+(x.hs||"Adicione os extras que quiser. É opcional.")+'</p></div><button class="ex" data-ta="1">'+(all?'Recolher todos ⌃':'Expandir todos ⌄')+'</button></div>'+x.g.map(function(g,k){var c=gc(k),o=cur.o[k];
+  return '<div class="ag"><button class="at" data-t="'+k+'" aria-expanded="'+(o?'true':'false')+'"><span class="ai">'+(x.gi||"🍴")+'</span><span class="an"><b>'+g.t+'</b><small>'+(c?c+(c==1?' selecionada':' selecionadas')+' · até '+g.max:(g.s||'Escolha até '+g.max))+'</small></span><span class="ob2">OPCIONAL</span><span class="cv2">'+(o?'⌃':'⌄')+'</span></button>'+(o?'<div class="ab">'+g.it.map(function(it,j){var n=cur.s[k][j]||0,d='data-g="'+k+'" data-j="'+j+'"';return '<div class="go"><div><b>'+it[0]+'</b><span>'+(it[2]?'Esgotado':'+'+R(it[1]))+'</span></div><div class="st"><button '+d+' data-m="-1"'+(n?'':' disabled')+' aria-label="Menos">−</button><b>'+n+'</b><button '+d+' data-m="1"'+(c>=g.max||it[2]?' disabled':'')+' aria-label="Mais">+</button></div></div>'}).join('')+'</div>':'')+'</div>'}).join('')+'</div>'}
+function prod(i){cur={i:i,q:1,b:"",o:(P[i].acc&&P[i].g.length==1)?{0:true}:{},s:P[i].g.map(function(){return {}})};drawP();window.scrollTo(0,0)}
 function drawP(){
  var x=P[cur.i],ta=$("ob");if(ta)cur.b=ta.value;var ok=okp();
  var gh=x.g.map(function(g,k){var c=gc(k),mu=g.max>1;
   return '<h3 class="gt2" id="grp-'+k+'">'+g.t+'</h3><p class="gs">'+(g.min?"Obrigatório":"Opcional")+' · '+(g.max>50?c+(c==1?' selecionada':' selecionadas'):c+' de '+g.max+(mu?' unidades':''))+(g.min?' · mínimo '+g.min:'')+'</p>'+g.it.map(function(it,j){var n=cur.s[k][j]||0,d='data-g="'+k+'" data-j="'+j+'"';
-   return mu?'<div class="go"><div><b>'+it[0]+'</b><span>+'+R(it[1])+'</span></div><div class="st"><button '+d+' data-m="-1"'+(n?'':' disabled')+' aria-label="Menos">−</button><b>'+n+'</b><button '+d+' data-m="1"'+(c>=g.max?' disabled':'')+' aria-label="Mais">+</button></div></div>'
+   return mu?'<div class="go"><div><b>'+it[0]+'</b><span>'+(it[2]?'Esgotado':'+'+R(it[1]))+'</span></div><div class="st"><button '+d+' data-m="-1"'+(n?'':' disabled')+' aria-label="Menos">−</button><b>'+n+'</b><button '+d+' data-m="1"'+(c>=g.max||it[2]?' disabled':'')+' aria-label="Mais">+</button></div></div>'
    :'<button class="go'+(n?' on':'')+'" '+d+' data-m="1"><b>'+it[0]+'</b><span>'+(it[1]?'+ '+R(it[1]):'')+'</span></button>'}).join("")+(c<g.min?'<p class="wr">Escolha '+(g.min-c)+' unidade(s) para completar este grupo.</p>':'')}).join("");
  if(x.acc)gh=accH();
  document.body.classList.add("vp");
- $("ppg").innerHTML='<div class="bc" style="font-size:16px"><a href="#" data-x="1">Catálogo</a> &nbsp;›&nbsp; <span>Produtos</span></div><div class="pimg"><div class="im">'+IMG+'</div><span class="tag">'+(ok?"Pronto para adicionar":"Complete as escolhas")+'</span></div>'+
+ $("ppg").innerHTML=(cur.from>=0?'<div class="bc" style="font-size:16px"><a href="#" data-x="1">Catálogo</a> &nbsp;›&nbsp; <a href="#" data-bg="1">'+esc(P[cur.from].n)+'</a></div>':'<div class="bc" style="font-size:16px"><a href="#" data-x="1">Catálogo</a> &nbsp;›&nbsp; <span>Produtos</span></div>')+'<div class="pimg"><div class="im">'+IMG+'</div><span class="tag">'+(ok?"Pronto para adicionar":"Complete as escolhas")+'</span></div>'+
  '<small class="rv">DETALHES DO PRODUTO</small><h2 class="pt" style="font-size:28px;text-transform:uppercase">'+x.n+'</h2><p class="ps">'+x.d+'</p>'+(x.any?'<small style="color:var(--mute);display:block">a partir de</small><b class="p2">'+R(x.p)+'</b><small style="color:var(--mute)">por unidade · o total aparece no botão abaixo</small>':'<b class="p2">'+R(unit())+'</b><small style="color:var(--mute)">valor conforme suas escolhas</small>')+gh+
  '<div class="ob"><b>Alguma observação?</b><small>Ex.: sem cebola, cortar em 8 pedaços</small><textarea id="ob" maxlength="300" placeholder="Escreva aqui as instruções para o preparo">'+esc(cur.b)+'</textarea><span id="oc">'+cur.b.length+'/300</span></div>'+
  '<div class="pl2"><a href="#" data-c2="1">Ver carrinho</a><a target="_blank" rel="noopener" href="https://wa.me/'+LOJA.whats+'?text='+encodeURIComponent('Olá! Tenho uma dúvida sobre: '+x.n)+'">Tirar dúvida no WhatsApp</a></div>'+
@@ -448,7 +496,7 @@ function addC(){var x=P[cur.i],o=[];x.g.forEach(function(g,k){var p=[];for(var j
  var ed=cur.ed!=null;if(ed&&cart[cur.ed])cart.splice(cur.ed,1);var u=unit(),os=o.join("; "),f=cart.filter(function(l){return l.n==x.n&&l.o==os&&l.b==cur.b&&l.p==u})[0];
  if(f)f.q+=cur.q;else cart.push({n:x.n,p:u,q:cur.q,o:os,b:cur.b,i:cur.i,s:JSON.parse(JSON.stringify(cur.s))});save();close();list();if(ed){toast("Pedido alterado");cartV()}else toast("Adicionado ao carrinho")}
 $("ppg").onclick=function(e){var b=e.target.closest("button,a");if(!b||b.disabled)return;var d=b.dataset;
- if(d.x){e.preventDefault();close();return}if(d.c2){e.preventDefault();cartV();return}
+ if(d.i!==undefined){prod(+d.i);cur.from=curG;drawP();return}if(d.bg){e.preventDefault();showGrp(cur.from);return}if(d.x){e.preventDefault();close();return}if(d.c2){e.preventDefault();cartV();return}
  if(d.q){cur.q=Math.max(1,cur.q+ +d.q);drawP();return}
  if(d.t!==undefined){cur.o[d.t]=!cur.o[d.t];drawP();return}
  if(d.ta){var al=P[cur.i].g.every(function(g,k){return cur.o[k]});P[cur.i].g.forEach(function(g,k){cur.o[k]=!al});drawP();return}
@@ -456,7 +504,7 @@ $("ppg").onclick=function(e){var b=e.target.closest("button,a");if(!b||b.disable
  if(b.id=="pa")addC()};
 function nxt(k){var gs=P[cur.i].g,t=null,m;for(m=k+1;m<gs.length;m++){if(gc(m)<gs[m].min){t=$("grp-"+m);break}}if(!t&&!gs.some(function(g,n){return gc(n)<g.min}))t=document.querySelector("#ppg .ob");if(t)setTimeout(function(){t.scrollIntoView({behavior:rmo(),block:"start"})},60)}
 $("ppg").oninput=function(e){if(e.target.id=="ob"){cur.b=e.target.value;$("oc").textContent=cur.b.length+"/300"}};
-$("list").onclick=function(e){var b=e.target.closest("[data-i]");if(b)prod(+b.dataset.i)};
+$("list").onclick=function(e){var b=e.target.closest("[data-i]");if(b){var gi=+b.dataset.i;if(P[gi].grp)showGrp(gi);else prod(gi)}};
 /* ===== FINALIZAR PEDIDO: etapas 1 Dados > 2 Entrega > 3 Pagamento > 4 Confirmação (cada etapa é verificada antes de avançar) ===== */
 /* ===== EDITE AQUI: bairros atendidos na entrega (lista fechada). Troque os exemplos pelos bairros reais ===== */
 var BAIRROS=["Centro","Exemplo de bairro 1","Exemplo de bairro 2"];
@@ -537,7 +585,7 @@ $("cv").onclick=function(e){var t=e.target,b;
  if((b=t.closest("[data-cl]"))){var cl=b.dataset.cl;if(cl=="yes"){cart=[];save();list()}CK.clr=cl=="ask"?1:0;CK.step=0;ckRender(true);return}
  if((b=t.closest("[data-mx]"))){var mr=document.querySelector(".mxr");if(mr)mr.scrollBy({left:+b.dataset.mx*190,behavior:rmo()});return}
  if((b=t.closest("[data-qa]"))){var qi=+b.dataset.qa,qx=P[qi],qf=cart.filter(function(l){return l.n==qx.n&&!l.o&&!l.b&&l.p==qx.p})[0];if(qf)qf.q++;else cart.push({n:qx.n,p:qx.p,q:1,o:"",b:"",i:qi});save();list();toast("Adicionado ao carrinho");CK.step=0;ckRender(true);return}
- if((b=t.closest("[data-ed]"))){var ek=+b.dataset.ed,el=cart[ek];if(!el)return;var ei=el.i;if(ei==null)for(var z=0;z<P.length;z++)if(P[z].n==el.n){ei=z;break}if(ei==null)return;prod(ei);if(el.s)cur.s=JSON.parse(JSON.stringify(el.s));cur.q=el.q;cur.b=el.b||"";cur.ed=ek;drawP();return}
+ if((b=t.closest("[data-ed]"))){var ek=+b.dataset.ed,el=cart[ek];if(!el)return;var ei=el.i;if(ei==null||!P[ei]||P[ei].n!=el.n){ei=null;for(var z=0;z<P.length;z++)if(P[z].n==el.n){ei=z;break}}if(ei==null)return;prod(ei);if(el.s)cur.s=JSON.parse(JSON.stringify(el.s));cur.q=el.q;cur.b=el.b||"";cur.ed=ek;drawP();return}
  if((b=t.closest("[data-a]"))){prod(+b.dataset.a);return}
  if((b=t.closest("[data-r]"))){var l=cart[+b.dataset.r];if(!l)return;l.q+=+b.dataset.m;if(l.q<1)cart.splice(+b.dataset.r,1);save();list();CK.step=0;ckRender(true);return}
  if((b=t.closest("[data-fin]"))){if(!cart.length||!LOJA.aberto)return;CK.step=1;CK.err={};ckRender();return}
