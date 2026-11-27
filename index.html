@@ -256,6 +256,11 @@ body{padding-bottom:160px}.toast{bottom:150px}
 .info b{font-size:12px}
 .ic{width:28px;height:28px;font-size:14px}
 @media(max-width:420px){.info>div{gap:4px;padding:9px 8px}}
+
+/* ===== busca e categorias acompanham a rolagem ===== */
+.tools{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;box-shadow:0 6px 16px #2a30701a}
+.ct{scroll-margin-top:150px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 </style>
 <!-- ===== CABEÇALHO (início): barra com logo + cartão azul ===== -->
 <div class="top" id="cabecalho"><div class="w"><div class="logo">LOS<br>SILVAS</div><div><h1>Los Silva Pizzaria &amp; Esfirraria</h1><small id="ad1"></small></div></div></div>
@@ -329,7 +334,7 @@ function centro(){var c=$("chips"),a=c.querySelector(".on");if(!a)return;var l=c
 var lockT=0,rmo=function(){return matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"};
 function setCat(k){if(cat==k)return;cat=k;document.querySelectorAll(".chip").forEach(function(x){x.classList.toggle("on",x.dataset.c==k)});centro()}
 $("chips").onclick=function(e){var b=e.target.closest("[data-c]");if(!b)return;var k=b.dataset.c;if(busca){busca="";$("q").value="";list()}lockT=Date.now()+900;setCat(k);var el=$("cat-"+k);if(k=="todos"||!el)window.scrollTo({top:0,behavior:rmo()});else el.scrollIntoView({behavior:rmo(),block:"start"})};
-window.addEventListener("scroll",function(){if(Date.now()<lockT||!$("list").offsetParent)return;var k="todos";CATS.forEach(function(c){var el=$("cat-"+c[0]);if(el&&el.getBoundingClientRect().top<=140)k=c[0]});setCat(k)},{passive:true});
+window.addEventListener("scroll",function(){if(Date.now()<lockT||!$("list").offsetParent)return;var k="todos";CATS.forEach(function(c){var el=$("cat-"+c[0]);if(el&&el.getBoundingClientRect().top<=165)k=c[0]});setCat(k)},{passive:true});
 $("pv").onclick=function(){$("chips").scrollLeft-=160};$("nx").onclick=function(){$("chips").scrollLeft+=160};
 $("q").oninput=function(){busca=this.value;list()};
 $("list").onclick=function(e){var b=e.target.closest("[data-m]");if(!b)return;var i=b.dataset.i,q=(cart[i]||0)+ +b.dataset.m;if(q<1)delete cart[i];else cart[i]=q;save();list()};
