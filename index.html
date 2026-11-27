@@ -213,6 +213,9 @@ body{padding-bottom:160px}.toast{bottom:150px}
 .rh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.rh button{color:var(--navy);font-weight:800;font-size:14px}
 .rw p{font-size:14px;color:var(--mute)}.rw p b{color:var(--ink)}
 .wn2{margin-top:12px;border:1px solid var(--line);background:var(--soft);border-radius:14px;padding:12px;font-size:14px}
+.pix{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:8px}.pix code{font:600 14px ui-monospace,monospace;user-select:all;word-break:break-all;min-width:0}
+.rn{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:10px}
+.f select.bad{border-color:var(--red)}
 .eb2{display:block;margin:14px auto 0;font-weight:800;color:var(--navy)}
 .lc{display:block;margin:14px auto 0;padding:10px 14px;font-weight:800;font-size:14px;color:var(--red)}
 .lq{margin-top:14px;border:1px solid var(--line);background:var(--soft);border-radius:14px;padding:14px;text-align:center}.lq b{display:block;margin-bottom:10px}.lq div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.lq button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 16px;font-weight:800}.lq .dg{background:var(--red);border-color:var(--red);color:#fff}
@@ -434,8 +437,13 @@ function nxt(k){var gs=P[cur.i].g,t=null,m;for(m=k+1;m<gs.length;m++){if(gc(m)<g
 $("ppg").oninput=function(e){if(e.target.id=="ob"){cur.b=e.target.value;$("oc").textContent=cur.b.length+"/300"}};
 $("list").onclick=function(e){var b=e.target.closest("[data-i]");if(b)prod(+b.dataset.i)};
 /* ===== FINALIZAR PEDIDO: etapas 1 Dados > 2 Entrega > 3 Pagamento > 4 Confirmação (cada etapa é verificada antes de avançar) ===== */
-var CK={clr:0,step:0,nome:"",whats:"",salvar:true,ent:"entrega",rua:"",bai:"",ref:"",pag:"",troco:"",semTroco:false,err:{},url:""};
-try{var u0=JSON.parse(localStorage.getItem("ls_u")||"null");if(u0&&typeof u0=="object"){CK.nome=String(u0.nome||"");CK.whats=String(u0.whats||"");CK.rua=String(u0.rua||"");CK.bai=String(u0.bai||"");CK.ref=String(u0.ref||"")}}catch(e){}
+/* ===== EDITE AQUI: bairros atendidos na entrega (lista fechada). Troque os exemplos pelos bairros reais ===== */
+var BAIRROS=["Centro","Exemplo de bairro 1","Exemplo de bairro 2"];
+function sel(id,lab,v,list,er){return '<label class="f">'+lab+'<select id="k-'+id+'"'+(er?' class="bad" aria-invalid="true"':'')+'><option value="">Selecione seu bairro</option>'+list.map(function(b){return '<option'+(b==v?' selected':'')+'>'+esc(b)+'</option>'}).join('')+'</select>'+(er?'<small class="er2">'+er+'</small>':'')+'</label>'}
+/* ===== EDITE AQUI: chave Pix da loja para o pagamento antecipado (deixe vazio para a loja enviar a chave pelo WhatsApp) ===== */
+var PIXKEY="";
+var CK={quando:"",clr:0,step:0,nome:"",whats:"",salvar:true,ent:"entrega",rua:"",num:"",bai:"",ref:"",pag:"",troco:"",semTroco:false,err:{},url:""};
+try{var u0=JSON.parse(localStorage.getItem("ls_u")||"null");if(u0&&typeof u0=="object"){CK.nome=String(u0.nome||"");CK.whats=String(u0.whats||"");CK.rua=String(u0.rua||"");CK.num=String(u0.num||"");CK.bai=String(u0.bai||"");CK.ref=String(u0.ref||"")}}catch(e){}
 var ENTS=[["entrega","🛵","Entrega da loja","Receba em seu endereço · "+LOJA.entrega],["retirada","🏪","Retirada no balcão","Retire em nossa loja · "+LOJA.retirada]];
 function ea(s){return esc(s).replace(/"/g,"&quot;")}
 function dg(s){return String(s).replace(/\D/g,"")}
@@ -447,8 +455,8 @@ function val(s){var e={};
  if(s==1){var n=CK.nome.trim(),d=dg(CK.whats);
   if(n.length<3||!/[A-Za-zÀ-ÿ]{2}/.test(n))e.nome="Informe seu nome (mínimo 3 letras).";
   if(!((d.length==11&&d.charAt(2)=="9")||d.length==10)||d.charAt(0)=="0"||d.charAt(1)=="0")e.whats="Informe um WhatsApp válido com DDD, ex.: (85) 99999-9999."}
- if(s==2&&CK.ent=="entrega"){if(CK.rua.trim().length<5)e.rua="Informe a rua e o número.";if(CK.bai.trim().length<2)e.bai="Informe o bairro."}
- if(s==3){if(!CK.pag)e.pag="Escolha a forma de pagamento.";
+ if(s==2&&CK.ent=="entrega"){if(CK.rua.trim().length<3)e.rua="Informe a rua.";if(!CK.num.trim())e.num="Informe o número ou S/N.";if(BAIRROS.indexOf(CK.bai)<0)e.bai="Escolha o seu bairro na lista."}
+ if(s==3&&!CK.quando)e.quando="Escolha quando deseja pagar.";else if(s==3&&CK.quando=="agora"){if(!CK.pag)e.pag="Escolha a forma de pagamento."}else if(s==3){if(!CK.pag)e.pag="Escolha a forma de pagamento.";
   else if(CK.pag=="Dinheiro"&&!CK.semTroco){var v=troV();
    if(!CK.troco.trim())e.troco="Informe para quanto precisa de troco ou marque \"Não preciso de troco\".";
    else if(isNaN(v)||v<total())e.troco="O valor deve ser maior ou igual ao total ("+R(total())+")."}}
@@ -460,14 +468,21 @@ function ckSum(){return '<details class="rs"><summary><b>Resumo do pedido</b><sp
 function fld(id,lab,v,ph,er,x){return '<label class="f">'+lab+'<input id="k-'+id+'" value="'+ea(v)+'" placeholder="'+ph+'"'+(x||"")+(er?' class="bad" aria-invalid="true"':'')+'>'+(er?'<small class="er2">'+er+'</small>':'')+'</label>'}
 function opt(a,k,on,ic,t,sub){return '<button class="opt'+(on?" on":"")+'" data-'+a+'="'+ea(k)+'" aria-pressed="'+on+'"><span class="oi">'+ic+'</span><span class="ot2"><b>'+t+'</b><small>'+sub+'</small></span><i class="rd"></i></button>'}
 function ckS1(){var e=CK.err;return '<h3 class="ck3">1. Seus dados</h3><p class="ps">Para a loja saber quem está pedindo e falar com você pelo WhatsApp.</p><div class="fm">'+fld("nm","Nome",CK.nome,"Seu nome",e.nome,' autocomplete="name"')+fld("wp","WhatsApp",CK.whats,"(85) 99999-9999",e.whats,' inputmode="tel" autocomplete="tel" maxlength="15"')+'<small class="mu">É por aqui que a loja fala com você sobre o pedido.</small><label class="chk"><input type="checkbox" id="k-sv"'+(CK.salvar?" checked":"")+'> Salvar meus dados para o próximo pedido</label></div>'+ckSum()+'<button class="cta" data-nx="1">Continuar</button>'}
-function ckS2(){var e=CK.err,en=CK.ent=="entrega";return '<h3 class="ck3">2. Entrega</h3><p class="ps">Escolha como deseja receber seu pedido.</p>'+ENTS.map(function(x){return opt("ent",x[0],CK.ent==x[0],x[1],x[2],x[3])}).join("")+(en?'<div class="fm">'+fld("rua","Rua e número",CK.rua,"Ex.: Rua das Flores, 120",e.rua,' autocomplete="street-address"')+fld("bai","Bairro",CK.bai,"Seu bairro",e.bai)+fld("ref","Complemento ou ponto de referência (opcional)",CK.ref,"Ex.: casa azul, perto da praça")+'</div>':'<div class="wn2"><b>Retire em:</b> '+esc(LOJA.end)+'</div>')+ckSum()+'<button class="cta" data-nx="1">Continuar</button>'}
-function ckS3(){var e=CK.err,en=CK.ent=="entrega";return '<h3 class="ck3">3. Pagamento</h3><p class="ps">O pagamento é feito '+(en?"na entrega":"na retirada")+'. Escolha a forma que prefere.</p>'+(e.pag?'<small class="er2">'+e.pag+'</small>':'')+LOJA.pag.map(function(p){return opt("pag",p[0],CK.pag==p[0],p[1],p[0],en?"Pague ao receber seu pedido":"Pague ao retirar no balcão")}).join("")+(CK.pag=="Dinheiro"?'<div class="fm"><label class="chk"><input type="checkbox" id="k-st"'+(CK.semTroco?" checked":"")+'> Não preciso de troco</label>'+(CK.semTroco?"":fld("tr","Troco para quanto?",CK.troco,"Ex.: 100",e.troco,' inputmode="decimal"'))+'</div>':'')+ckSum()+'<button class="cta" data-nx="1">Continuar</button>'}
+function ckS2(){var e=CK.err,en=CK.ent=="entrega";return '<h3 class="ck3">2. Entrega</h3><p class="ps">Escolha como deseja receber seu pedido.</p>'+ENTS.map(function(x){return opt("ent",x[0],CK.ent==x[0],x[1],x[2],x[3])}).join("")+(en?'<div class="fm">'+'<div class="rn">'+fld("rua","Rua",CK.rua,"Ex.: Rua das Flores",e.rua,' autocomplete="address-line1"')+fld("num","Número",CK.num,"Ex.: 120",e.num,' maxlength="8"')+'</div>'+sel("bai","Bairro",CK.bai,BAIRROS,e.bai)+fld("ref","Complemento ou ponto de referência (opcional)",CK.ref,"Ex.: casa azul, perto da praça")+'</div>':'<div class="wn2"><b>Retire em:</b> '+esc(LOJA.end)+'</div>')+ckSum()+'<button class="cta" data-nx="1">Continuar</button>'}
+function ckS3(){var e=CK.err,en=CK.ent=="entrega",q=CK.quando,at=en?"na entrega":"na retirada";
+ var h='<h3 class="ck3">3. Pagamento</h3><p class="ps">Escolha quando deseja pagar.</p>'+(e.quando?'<small class="er2">'+e.quando+'</small>':'')+
+ opt("qd","agora",q=="agora","📲","Pagar agora","Pix ou cartão, antes da entrega")+
+ opt("qd","entrega",q=="entrega","💵","Pagar "+at,"Dinheiro, cartão ou Pix "+(en?"ao receber":"ao retirar"));
+ if(q=="agora")h+=(e.pag?'<small class="er2">'+e.pag+'</small>':'')+LOJA.pag.filter(function(p){return p[0]!="Dinheiro"}).map(function(p){return opt("pag",p[0],CK.pag==p[0],p[1],p[0],p[0]=="Pix"?(PIXKEY?"Pague com a chave Pix da loja":"A loja envia a chave pelo WhatsApp"):"A loja envia o link de pagamento pelo WhatsApp")}).join("");
+ if(q=="agora"&&PIXKEY&&CK.pag=="Pix")h+='<div class="fm"><b>'+(PIXKEY?"Chave Pix da loja":"Pagamento por Pix")+'</b>'+(PIXKEY?'<div class="pix"><code>'+esc(PIXKEY)+'</code><button class="ed" data-cp="1">Copiar</button></div>':'')+'<small class="mu">'+(PIXKEY?'Pague '+R(total())+' e envie o comprovante no WhatsApp da loja ao finalizar o pedido.':'A loja envia a chave Pix pelo WhatsApp assim que receber seu pedido. Pague '+R(total())+' e envie o comprovante por lá.')+'</small></div>';
+ if(q=="entrega")h+=(e.pag?'<small class="er2">'+e.pag+'</small>':'')+LOJA.pag.map(function(p){return opt("pag",p[0],CK.pag==p[0],p[1],p[0],en?"Pague ao receber seu pedido":"Pague ao retirar no balcão")}).join("")+(CK.pag=="Dinheiro"?'<div class="fm"><label class="chk"><input type="checkbox" id="k-st"'+(CK.semTroco?" checked":"")+'> Não preciso de troco</label>'+(CK.semTroco?"":fld("tr","Troco para quanto?",CK.troco,"Ex.: 100",e.troco,' inputmode="decimal"'))+'</div>':'');
+ return h+ckSum()+'<button class="cta" data-nx="1">Continuar</button>'}
 function rw(t,s,h){return '<div class="rw"><div class="rh"><b>'+t+'</b><button data-go="'+s+'">Editar</button></div>'+h+'</div>'}
 function ckS4(){var en=CK.ent=="entrega";
  return '<h3 class="ck3">4. Confirmação</h3><p class="ps">Confira tudo antes de enviar o pedido.</p>'+
  rw("Seus dados",1,'<p><b>'+esc(CK.nome.trim())+'</b><br>'+esc(CK.whats)+'</p>')+
- rw("Entrega",2,en?'<p><b>Entrega da loja</b><br>'+esc(CK.rua.trim())+' - '+esc(CK.bai.trim())+(CK.ref.trim()?'<br>'+esc(CK.ref.trim()):'')+'</p>':'<p><b>Retirada no balcão</b><br>'+esc(LOJA.end)+'</p>')+
- rw("Pagamento",3,'<p><b>'+esc(CK.pag)+'</b>'+(CK.pag=="Dinheiro"?'<br>'+(CK.semTroco?"Sem troco":"Troco para "+R(troV())):'')+'<br>'+(en?"Pagamento na entrega":"Pagamento na retirada")+'</p>')+
+ rw("Entrega",2,en?'<p><b>Entrega da loja</b><br>'+esc(CK.rua.trim())+', '+esc(CK.num.trim())+' - '+esc(CK.bai.trim())+(CK.ref.trim()?'<br>'+esc(CK.ref.trim()):'')+'</p>':'<p><b>Retirada no balcão</b><br>'+esc(LOJA.end)+'</p>')+
+ rw("Pagamento",3,CK.quando=="agora"?'<p><b>'+esc(CK.pag)+' · pagar agora</b><br>'+(CK.pag=="Pix"&&PIXKEY?"Envie o comprovante no WhatsApp da loja":"A loja envia as instruções de pagamento pelo WhatsApp")+'</p>':'<p><b>'+esc(CK.pag)+'</b>'+(CK.pag=="Dinheiro"?'<br>'+(CK.semTroco?"Sem troco":"Troco para "+R(troV())):'')+'<br>'+(en?"Pagamento na entrega":"Pagamento na retirada")+'</p>')+
  '<div class="rw"><div class="rh"><b>Itens</b><button data-go="0">Editar</button></div>'+cart.map(function(l){return '<div class="rl"><div><b>'+l.q+'x '+l.n+'</b>'+opts(l.o)+(l.b?'<small>Obs.: '+esc(l.b)+'</small>':'')+'</div><span>'+R(l.p*l.q)+'</span></div>'}).join("")+'</div>'+
  '<div class="tt"><span>Total</span><span>'+R(total())+'</span></div>'+(en?'<small class="tn">A taxa de entrega, se houver, é informada pela loja.</small>':'')+
  (LOJA.aberto?'':'<div class="wn"><b>Fechado agora</b>Voltaremos a receber pedidos quando a loja abrir. Seu carrinho está salvo.</div>')+
@@ -490,12 +505,12 @@ function enviar(){
  if(!cart.length||!LOJA.aberto)return;
  var en=CK.ent=="entrega",
  l=cart.map(function(c){return c.q+"x "+c.n+(c.o?" ("+c.o+")":"")+(c.b?" [Obs: "+c.b+"]":"")+" - "+R(c.p*c.q)}).join("\n"),
- pg=CK.pag+(CK.pag=="Dinheiro"?(CK.semTroco?" (sem troco)":" (troco para "+R(troV())+")"):""),
- m="*Novo pedido - "+LOJA.nome+"*\n\n"+l+"\n\n*Total:* "+R(total())+(en?" (sem taxa de entrega)":"")+"\n*Cliente:* "+CK.nome.trim()+"\n*WhatsApp:* "+CK.whats+"\n*Entrega:* "+(en?"Entrega da loja":"Retirada no balcão")+(en?"\n*Endereço:* "+CK.rua.trim()+" - "+CK.bai.trim()+(CK.ref.trim()?" ("+CK.ref.trim()+")":""):"")+"\n*Pagamento:* "+pg;
- try{if(CK.salvar)localStorage.setItem("ls_u",JSON.stringify({nome:CK.nome.trim(),whats:CK.whats,rua:CK.rua.trim(),bai:CK.bai.trim(),ref:CK.ref.trim()}));else localStorage.removeItem("ls_u")}catch(x){}
+ pg=CK.quando=="agora"?CK.pag+" - pagar agora (aguardando pagamento)":CK.pag+(CK.pag=="Dinheiro"?(CK.semTroco?" (sem troco)":" (troco para "+R(troV())+")"):""),
+ m="*Novo pedido - "+LOJA.nome+"*\n\n"+l+"\n\n*Total:* "+R(total())+(en?" (sem taxa de entrega)":"")+"\n*Cliente:* "+CK.nome.trim()+"\n*WhatsApp:* "+CK.whats+"\n*Entrega:* "+(en?"Entrega da loja":"Retirada no balcão")+(en?"\n*Endereço:* "+CK.rua.trim()+", "+CK.num.trim()+" - "+CK.bai.trim()+(CK.ref.trim()?" ("+CK.ref.trim()+")":""):"")+"\n*Pagamento:* "+pg;
+ try{if(CK.salvar)localStorage.setItem("ls_u",JSON.stringify({nome:CK.nome.trim(),whats:CK.whats,rua:CK.rua.trim(),num:CK.num.trim(),bai:CK.bai.trim(),ref:CK.ref.trim()}));else localStorage.removeItem("ls_u")}catch(x){}
  hist.unshift({d:new Date().toLocaleString("pt-BR"),l:l,t:total()});
  CK.url="https://wa.me/"+LOJA.whats+"?text="+encodeURIComponent(m);
- cart=[];CK.pag="";CK.troco="";CK.semTroco=false;CK.err={};save();list();CK.step=5;ckRender()}
+ cart=[];CK.quando="";CK.pag="";CK.troco="";CK.semTroco=false;CK.err={};save();list();CK.step=5;ckRender()}
 $("cv").onclick=function(e){var t=e.target,b;
  if((b=t.closest("[data-x]"))){e.preventDefault();close();return}
  if((b=t.closest("[data-cl]"))){var cl=b.dataset.cl;if(cl=="yes"){cart=[];save();list()}CK.clr=cl=="ask"?1:0;CK.step=0;ckRender(true);return}
@@ -508,10 +523,12 @@ $("cv").onclick=function(e){var t=e.target,b;
  if((b=t.closest("[data-bk]"))){if(CK.step<=1)cartV();else{CK.step--;CK.err={};ckRender()}return}
  if((b=t.closest("[data-go]"))){CK.step=+b.dataset.go;CK.err={};ckRender();return}
  if((b=t.closest("[data-ent]"))){CK.ent=b.dataset.ent;CK.err={};ckRender(true);return}
+ if((b=t.closest("[data-qd]"))){var pq=CK.quando;CK.quando=b.dataset.qd;CK.err={};if(pq!=CK.quando){CK.pag="";CK.semTroco=false;CK.troco=""}ckRender(true);return}
+ if((b=t.closest("[data-cp]"))){try{navigator.clipboard.writeText(PIXKEY).then(function(){toast("Chave Pix copiada")},function(){toast("Selecione e copie a chave")})}catch(x){toast("Selecione e copie a chave")}return}
  if((b=t.closest("[data-pag]"))){CK.pag=b.dataset.pag;CK.err={};ckRender(true);return}
  if((b=t.closest("[data-nx]"))){var er=val(CK.step);if(bad(er)){CK.err=er;ckRender(true);ckErr()}else{CK.err={};CK.step++;ckRender()}return}
  if((b=t.closest("[data-send]"))){enviar()}};
-$("cv").oninput=function(e){var i=e.target,k={"k-nm":"nome","k-wp":"whats","k-rua":"rua","k-bai":"bai","k-ref":"ref","k-tr":"troco"}[i.id];if(!k)return;
+$("cv").oninput=function(e){var i=e.target,k={"k-nm":"nome","k-wp":"whats","k-rua":"rua","k-num":"num","k-bai":"bai","k-ref":"ref","k-tr":"troco"}[i.id];if(!k)return;
  if(i.id=="k-wp")i.value=mask(i.value);
  CK[k]=i.value;
  if(CK.err[k]){delete CK.err[k];i.classList.remove("bad");var s=i.parentNode.querySelector(".er2");if(s)s.remove()}};
